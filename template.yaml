@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: dev-only scheduled lambda for behavior suggestions
+
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+  SupabaseUrl:
+    Type: String
+  SupabaseServiceRoleKey:
+    Type: String
+    NoEcho: true
+  OpenAiApiKey:
+    Type: String
+    NoEcho: true
+  OpenAiModel:
+    Type: String
+    Default: gpt-4o-mini
+  ScheduleExpression:
+    Type: String
+    Default: cron(0/10 * * * ? *)
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Timeout: 120
+    MemorySize: 512
+    Environment:
+      Variables:
+        STAGE: !Ref Stage
+        SUPABASE_URL: !Ref SupabaseUrl
+        SUPABASE_SERVICE_ROLE_KEY: !Ref SupabaseServiceRoleKey
+        OPENAI_API_KEY: !Ref OpenAiApiKey
+        OPENAI_MODEL: !Ref OpenAiModel
+
+Resources:
+  BehaviorSuggestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub bible-cbt-behavior-suggest-${Stage}
+      Handler: src/handlers/behaviorSuggest.handler
+      Architectures:
+        - x86_64
+      Events:
+        DailySchedule:
+          Type: Schedule
+          Properties:
+            Name: !Sub bible-cbt-behavior-suggest-${Stage}
+            Description: Generate behavior suggestions from recent note history
+            Schedule: !Ref ScheduleExpression
+            Enabled: true
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: "es2022"
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/behaviorSuggest.ts
+
+Outputs:
+  BehaviorSuggestFunctionArn:
+    Value: !GetAtt BehaviorSuggestFunction.Arn

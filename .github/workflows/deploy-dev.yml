@@ -1,0 +1,47 @@
+name: deploy-dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/setup-sam@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME_DEV }}
+          aws-region: ap-northeast-2
+
+      - name: SAM build
+        run: sam build --config-env dev
+
+      - name: SAM deploy (dev)
+        run: |
+          sam deploy --config-env dev \
+            --no-confirm-changeset \
+            --parameter-overrides \
+              Stage=dev \
+              SupabaseUrl='${{ secrets.SUPABASE_URL }}' \
+              SupabaseServiceRoleKey='${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' \
+              OpenAiApiKey='${{ secrets.OPENAI_API_KEY }}' \
+              OpenAiModel='gpt-4o-mini' \
+              ScheduleExpression='cron(0/10 * * * ? *)'

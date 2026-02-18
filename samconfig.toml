@@ -1,0 +1,8 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "bible-cbt-lambda-dev"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+region = "ap-northeast-2"
