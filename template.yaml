@@ -19,7 +19,7 @@ Parameters:
     Default: gpt-4o-mini
   ScheduleExpression:
     Type: String
-    Default: cron(0/10 * * * ? *)
+    Default: cron(0 15 * * ? *)
 
 Globals:
   Function:

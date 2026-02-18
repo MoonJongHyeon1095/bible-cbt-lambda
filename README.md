@@ -11,7 +11,7 @@ Dev-only scheduled Lambda project for generating behavior suggestions.
 
 ## Deploy (dev only)
 - Runtime/deploy tool: AWS SAM
-- Schedule trigger: EventBridge schedule (`cron(0/10 * * * ? *)` = every 10 minutes)
+- Schedule trigger: EventBridge schedule (`cron(0 15 * * ? *)` = every day at KST 00:00 (UTC 15:00))
 - Region fixed: `ap-northeast-2`
 
 ### Required GitHub secrets
