@@ -33,7 +33,7 @@ export const handler = async (_event: ScheduledEvent) => {
 
   for (const user of users) {
     try {
-      const notes = await getNotesUseCase.execute(user.id, 5);
+      const notes = await getNotesUseCase.execute(user.id, 1);
       if (notes.length < 1) {
         skipped += 1;
         continue;

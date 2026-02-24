@@ -43,5 +43,4 @@ jobs:
               SupabaseUrl='${{ secrets.SUPABASE_URL }}' \
               SupabaseServiceRoleKey='${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' \
               OpenAiApiKey='${{ secrets.OPENAI_API_KEY }}' \
-              OpenAiModel='gpt-4o-mini' \
-              ScheduleExpression='cron(0 15 * * ? *)'
+              OpenAiModel='gpt-4o-mini'
