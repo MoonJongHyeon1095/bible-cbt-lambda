@@ -34,6 +34,25 @@ jobs:
       - name: SAM build
         run: sam build --config-env dev
 
+      - name: Recover failed CloudFormation stack (dev)
+        run: |
+          set -euo pipefail
+
+          STACK_NAME="bible-cbt-lambda-dev"
+          STACK_STATUS="$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query 'Stacks[0].StackStatus' \
+            --output text 2>/dev/null || true)"
+
+          echo "Current stack status: ${STACK_STATUS:-NOT_FOUND}"
+
+          if [ "$STACK_STATUS" = "ROLLBACK_COMPLETE" ] || [ "$STACK_STATUS" = "UPDATE_ROLLBACK_COMPLETE" ]; then
+            echo "Deleting stack $STACK_NAME because it is not updatable ($STACK_STATUS)..."
+            aws cloudformation delete-stack --stack-name "$STACK_NAME"
+            aws cloudformation wait stack-delete-complete --stack-name "$STACK_NAME"
+            echo "Stack $STACK_NAME deleted."
+          fi
+
       - name: SAM deploy (dev)
         run: |
           sam deploy --config-env dev \
