@@ -4,12 +4,20 @@ import type { AuthUserRow } from "../../lib/types.js";
 export default class GetRecentlySignedInUsersUseCase {
   constructor(private readonly supabase: SupabaseClient) {}
 
-  async execute(sinceIso: string): Promise<AuthUserRow[]> {
+  async exec(sinceIso: string): Promise<AuthUserRow[]> {
+    const sinceMs = this.parseSinceMs(sinceIso);
+    return this.fetchMatchedUsers(sinceMs);
+  }
+
+  private parseSinceMs(sinceIso: string) {
     const sinceMs = new Date(sinceIso).getTime();
     if (Number.isNaN(sinceMs)) {
       throw new Error(`Invalid sinceIso: ${sinceIso}`);
     }
+    return sinceMs;
+  }
 
+  private async fetchMatchedUsers(sinceMs: number): Promise<AuthUserRow[]> {
     const matched: AuthUserRow[] = [];
     let page = 1;
     const perPage = 1000;

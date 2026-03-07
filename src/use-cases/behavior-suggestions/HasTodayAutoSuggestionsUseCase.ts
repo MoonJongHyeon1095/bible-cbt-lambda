@@ -3,7 +3,24 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export default class HasTodayAutoSuggestionsUseCase {
   constructor(private readonly supabase: SupabaseClient) {}
 
-  async execute(userId: string, startIso: string, endIso: string): Promise<boolean> {
+  async exec(userId: string, startIso: string, endIso: string): Promise<boolean> {
+    this.validateIso(startIso, "startIso");
+    this.validateIso(endIso, "endIso");
+    return this.fetchExists(userId, startIso, endIso);
+  }
+
+  private validateIso(value: string, label: string) {
+    const time = new Date(value).getTime();
+    if (Number.isNaN(time)) {
+      throw new Error(`Invalid ${label}: ${value}`);
+    }
+  }
+
+  private async fetchExists(
+    userId: string,
+    startIso: string,
+    endIso: string,
+  ): Promise<boolean> {
     const result = await this.supabase
       .from("emotion_behavior_details")
       .select("id")

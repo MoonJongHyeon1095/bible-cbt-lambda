@@ -39,7 +39,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub bible-cbt-behavior-suggest-${Stage}
-      Handler: src/handlers/behaviorSuggest.handler
+      Handler: src/handler.handler
       Architectures:
         - x86_64
       Events:
@@ -57,7 +57,7 @@ Resources:
         Target: "es2022"
         Sourcemap: true
         EntryPoints:
-          - src/handlers/behaviorSuggest.ts
+          - src/handler.ts
 
 Outputs:
   BehaviorSuggestFunctionArn:

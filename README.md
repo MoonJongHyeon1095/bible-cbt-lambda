@@ -3,11 +3,12 @@
 Dev-only scheduled Lambda project for generating behavior suggestions.
 
 ## What it does
-- Finds users with `auth.users.last_sign_in_at` within last 7 days.
-- Loads each user's latest 5 `emotion_notes`.
+- Finds candidate notes in one DB query using:
+  - users with `auth.users.last_sign_in_at` within last 7 days
+  - latest negative `emotion_notes` per user
+  - no non-pinned auto suggestion created today
 - Generates 3 behavior suggestions via OpenAI.
 - Stores to `emotion_behavior_details` (`is_pinned=false`) and `emotion_behavior_checks`.
-- Skips users already having non-pinned auto suggestions created today (KST day window).
 
 ## Deploy (dev only)
 - Runtime/deploy tool: AWS SAM
@@ -26,7 +27,7 @@ npm ci
 npm run lint
 npm run typecheck
 sam build --config-env dev
-sam local invoke BehaviorSuggestFunction --env-vars .dev.env --event events/scheduled-event.json
+sam local invoke BehaviorSuggestFunction --env-vars env-vars.json --event events/scheduled-event.json
 ```
 
 Note:

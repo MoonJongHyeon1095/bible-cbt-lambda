@@ -142,36 +142,58 @@ export default class GenerateBehaviorSuggestionsUseCase {
     private readonly model: string,
   ) {}
 
-  async execute(notes: EmotionNoteRow[]): Promise<Suggestion[]> {
+  async exec(notes: EmotionNoteRow[]): Promise<Suggestion[]> {
     if (notes.length < 1) return [];
 
-    const behaviors = resolveBehaviors(resolveErrorLabel(notes));
-    const prompt = buildPrompt(notes, behaviors);
+    const behaviors = this.resolveSuggestionBehaviors(notes);
+    const prompt = this.buildSuggestionPrompt(notes, behaviors);
 
     try {
-      const response = await this.openai.responses.create({
-        model: this.model,
-        input: prompt,
-        instructions: SYSTEM_PROMPT,
-        temperature: 0.6,
-      });
-
-      const parsed = parseResponse(response.output_text ?? "{}", behaviors);
-      return parsed.map((item) => {
-        const behavior = behaviors.find((b) => b.id === item.behaviorId)!;
-        return {
-          behavior_label: behavior.replacement_title,
-          behavior_description: item.suggestion,
-          checks: item.checks,
-        };
-      });
+      return await this.generateFromAi(prompt, behaviors);
     } catch (error) {
       console.error("suggestion generation failed", error);
-      return behaviors.map((behavior) => ({
-        behavior_label: behavior.replacement_title,
-        behavior_description: fallbackSuggestion(behavior),
-        checks: fallbackChecks(behavior),
-      }));
+      return this.buildFallbackSuggestions(behaviors);
     }
+  }
+
+  private resolveSuggestionBehaviors(notes: EmotionNoteRow[]) {
+    return resolveBehaviors(resolveErrorLabel(notes));
+  }
+
+  private buildSuggestionPrompt(
+    notes: EmotionNoteRow[],
+    behaviors: BehaviorMeta[],
+  ) {
+    return buildPrompt(notes, behaviors);
+  }
+
+  private async generateFromAi(
+    prompt: string,
+    behaviors: BehaviorMeta[],
+  ): Promise<Suggestion[]> {
+    const response = await this.openai.responses.create({
+      model: this.model,
+      input: prompt,
+      instructions: SYSTEM_PROMPT,
+      temperature: 0.6,
+    });
+
+    const parsed = parseResponse(response.output_text ?? "{}", behaviors);
+    return parsed.map((item) => {
+      const behavior = behaviors.find((candidate) => candidate.id === item.behaviorId)!;
+      return {
+        behavior_label: behavior.replacement_title,
+        behavior_description: item.suggestion,
+        checks: item.checks,
+      };
+    });
+  }
+
+  private buildFallbackSuggestions(behaviors: BehaviorMeta[]): Suggestion[] {
+    return behaviors.map((behavior) => ({
+      behavior_label: behavior.replacement_title,
+      behavior_description: fallbackSuggestion(behavior),
+      checks: fallbackChecks(behavior),
+    }));
   }
 }

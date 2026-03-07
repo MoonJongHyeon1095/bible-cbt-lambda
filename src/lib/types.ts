@@ -12,6 +12,7 @@ export type EmotionNoteRow = {
   alternative: string | null;
   error_label: string | null;
   emotion_tags: string[] | null;
+  emotion_type: "positive" | "negative" | null;
   created_at: string;
 };
 
